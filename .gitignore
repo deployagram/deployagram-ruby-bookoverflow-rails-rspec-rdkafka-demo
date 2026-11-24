@@ -1,0 +1,10 @@
+
+.env
+.bundle/
+vendor/
+tmp/
+log/
+.idea/
+/config/master.key
+config/credentials/*.key
+.deployagram
