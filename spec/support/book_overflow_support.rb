@@ -1,5 +1,4 @@
 require "json"
-require "logger"
 require "net/http"
 require "securerandom"
 require "uri"
@@ -7,10 +6,10 @@ require "puma"
 require "avro_turf/messaging"
 require "rdkafka"
 require "webmock"
-require_relative "kafka_stack"
+require "deployagram/inbound"
 
 # Shared by the BookOverflow service tests: the Kafka stack and the application server, ClassicBooks as a
-# WebMock stub, and a reader that checks the Avro message on the topic.
+# WebMock stub, the recorded inbound call, and a reader that checks the Avro message on the topic.
 module BookOverflowSupport
   APP_PORT = 8082
   CLASSIC_BOOKS_URL = "http://classicbooks:8080".freeze
@@ -24,17 +23,20 @@ module BookOverflowSupport
   class << self
     attr_reader :stack, :server
 
-    # Runs once per suite. The Kafka stack and the application server.
+    # Runs once per suite. The Kafka stack, the Collector configuration, the recorders and the application server.
     def start
-      # Localhost is allowed, so the registry's readiness check still reaches the network.
+      # Localhost is allowed, so the Collector and the registry's readiness check still reach the network.
       WebMock.disable_net_connect!(allow_localhost: true)
       Rdkafka::Config.logger = Logger.new(nil)
 
-      @stack = KafkaStack::Stack.start
+      logger = Deployagram::RSpec.suite.environment.logger_client
+      @stack = Deployagram::Kafka::Stack.start_for(logger)
 
       ENV["KAFKA_BROKERS"] = @stack.bootstrap_servers
       ENV["SCHEMA_REGISTRY_URL"] = @stack.schema_registry_url
       ENV["CLASSIC_BOOKS_URL"] = CLASSIC_BOOKS_URL
+
+      Deployagram::WebMock.record(logger, caller: "BookOverflow", callees: { "classicbooks:8080" => "ClassicBooks" })
 
       @server = Puma::Server.new(Rails.application, Puma::Events.new, { min_threads: 1, max_threads: 4 })
       @server.add_tcp_listener("0.0.0.0", APP_PORT)
@@ -57,11 +59,12 @@ module BookOverflowSupport
     "http://localhost:#{BookOverflowSupport::APP_PORT}"
   end
 
-  # Calls BookOverflow over HTTP, as AppA does.
+  # Calls BookOverflow over HTTP, as AliceA does, and records that call, since no Proxy sees it.
   def get_suggestion(email: nil)
     uri = URI("#{book_overflow_url}/BookOverflow/suggestion")
     uri.query = URI.encode_www_form(email: email) if email
-    Net::HTTP.get_response(uri)
+    Deployagram::Inbound.call(Deployagram::RSpec.suite.environment.logger_client, caller: "ORG_ctm_01m1q5r0gwedsnynkkgtwywrxj:AliceA", callee: "BookOverflow",
+                              uri: uri)
   end
 
   # Reads the Avro messages on the suggestions topic until one for the email arrives, and returns it decoded.
@@ -80,10 +83,21 @@ module BookOverflowSupport
       next unless message
 
       decoded = messaging.decode(message.payload)
-      return decoded if decoded["email"] == email
+      next unless decoded["email"] == email
+
+      record_suggestion_produced(message)
+      return decoded
     end
     raise "No suggestion for #{email} arrived on #{SuggestionPublisher::TOPIC} within #{timeout}s"
   ensure
     consumer&.close
+  end
+
+  # Records the message as BookOverflow's produced record, with the partition and offset the broker gave it. The
+  # reader finds it after the request, so the record reaches the Collector after the call it belongs to.
+  def record_suggestion_produced(message)
+    Deployagram::Kafka.record_produced(Deployagram::RSpec.suite.environment.logger_client,
+                                       producing_app: "BookOverflow", topic: SuggestionPublisher::TOPIC,
+                                       partition: message.partition, offset: message.offset)
   end
 end

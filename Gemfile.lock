@@ -75,7 +75,7 @@ GEM
       securerandom (>= 0.3)
       tzinfo (~> 2.0, >= 2.0.5)
       uri (>= 0.13.1)
-    addressable (2.10.0)
+    addressable (2.9.2)
       public_suffix (>= 2.0.2, < 8.0)
     avro (1.12.2)
       multi_json (~> 1.0)
@@ -100,6 +100,19 @@ GEM
     debug (1.11.1)
       irb (~> 1.10)
       reline (>= 0.3.8)
+    deployagram-core (0.1.0)
+      deployagram-logger-client (= 0.1.0)
+    deployagram-environment (0.1.1)
+      deployagram-core (= 0.1.0)
+      deployagram-logger-client (= 0.1.0)
+    deployagram-kafka (0.1.2)
+      deployagram-environment (= 0.1.1)
+      deployagram-logger-client (= 0.1.0)
+    deployagram-logger-client (0.1.0)
+    deployagram-rspec (0.1.1)
+      deployagram-core (= 0.1.0)
+      deployagram-environment (= 0.1.1)
+    deployagram-webmock (0.1.0)
     diff-lcs (1.6.2)
     dotenv (3.2.0)
     drb (2.2.3)
@@ -128,7 +141,7 @@ GEM
       prism (>= 1.3.0)
       rdoc (>= 4.0.0)
       reline (>= 0.4.2)
-    json (3.2.0)
+    json (3.1.0)
     logger (1.7.0)
     loofah (2.25.3)
       crass (~> 1.0.2)
@@ -300,7 +313,7 @@ GEM
       concurrent-ruby (~> 1.0)
     uri (1.1.2)
     useragent (0.16.11)
-    webmock (3.40.0)
+    webmock (3.38.0)
       addressable (>= 2.8.0)
       crack (>= 0.3.2)
       hashdiff (>= 0.4.0, < 2.0.0)
@@ -328,6 +341,12 @@ DEPENDENCIES
   bootsnap
   bundler-audit
   debug
+  deployagram-core (= 0.1.0)
+  deployagram-environment (= 0.1.1)
+  deployagram-kafka (= 0.1.2)
+  deployagram-logger-client (= 0.1.0)
+  deployagram-rspec (= 0.1.1)
+  deployagram-webmock (= 0.1.0)
   dotenv
   puma (>= 5.0)
   rails (~> 8.1.4, >= 8.1.4.1)
@@ -349,7 +368,7 @@ CHECKSUMS
   activerecord (8.1.4.1) sha256=bd65599ca0b5d210937f835d42c7aff69d271741c75aab022730be6cbce67e87
   activestorage (8.1.4.1) sha256=0f4e2f114f3584723a80a2c089aacc6170e765a0b2c385c9782e26ed78f05c66
   activesupport (8.1.4.1) sha256=16ac4f341ca65c85a1fcdb8ac73f68891aae9e3c4a6f9c3a27daed8b00017ed7
-  addressable (2.10.0) sha256=5e13b9c001adf01dd65ad6e0d2a91d2bc07885c0ff2b83f48cbcd95e08d9de62
+  addressable (2.9.2) sha256=9117c7e7d6ee07230e75ce41fb9401ae55354dc654fcd0e862ba41d539e9a610
   avro (1.12.2) sha256=e201ac113ed7dcac6f14987424bc2177f72c367e46428331dc93d9d9cd186ac0
   avro_turf (1.20.2) sha256=2bc1e8fa549cdf818433e0a2c727aa1548d24f6af245e64a229c6e618b0f51fc
   base64 (0.3.0) sha256=27337aeabad6ffae05c265c450490628ef3ebd4b67be58257393227588f5a97b
@@ -363,6 +382,12 @@ CHECKSUMS
   crass (1.0.8) sha256=7a0145c7a2c59f8e7923b3a69ce819c444823a00a5127d805298fea13be24efe
   date (3.6.0) sha256=18ac945c4e24ebd93534f8eab8c2fd8c5604b3e977105b3798d62a1e8d27b580
   debug (1.11.1) sha256=2e0b0ac6119f2207a6f8ac7d4a73ca8eb4e440f64da0a3136c30343146e952b6
+  deployagram-core (0.1.0) sha256=aed94d4f7b18d94bf084e1dfb4fd63e1c499f26b25ec56f9f06fdd8bcd76bfe9
+  deployagram-environment (0.1.1) sha256=bb36240739ac86bb07d7596c76a19b49d097f72943a082ae553f82d5792739ee
+  deployagram-kafka (0.1.2) sha256=8461597dc2e6e490671bc3ab1f332dd0f67d73220f05136c65cfcea42d24c55e
+  deployagram-logger-client (0.1.0) sha256=01c10af447c35057a93d5e481e29511161e4a285c5e9a2472010f534a76a5a22
+  deployagram-rspec (0.1.1) sha256=97d30450ae7d5155bf15c6473f78e3144b7b039ac34d5d2f3a5c42d610bde6da
+  deployagram-webmock (0.1.0) sha256=adcbc91f8b5cf300af50e32720d96305806cd9b4de81832ea0fc8a5dcaf4d30b
   diff-lcs (1.6.2) sha256=9ae0d2cba7d4df3075fe8cd8602a8604993efc0dfa934cff568969efb1909962
   dotenv (3.2.0) sha256=e375b83121ea7ca4ce20f214740076129ab8514cd81378161f11c03853fe619d
   drb (2.2.3) sha256=0b00d6fdb50995fe4a45dea13663493c841112e4068656854646f418fda13373
@@ -385,7 +410,7 @@ CHECKSUMS
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5
   io-console (0.9.5) sha256=83dd9bbf4c4680416629245b39cd4212eb5f4d9a4ea91804870c1f6b846414d5
   irb (1.19.0) sha256=55ee56acbdd6c9fe06a2e6909f46a24e5c41f45f16906bab04e8049cf46f1d27
-  json (3.2.0) sha256=4a4e222a9ee6ffb296ab3171b6b39d85fec83afc4e7b57eee17edf68c74aec87
+  json (3.1.0) sha256=3ce7ccf8fde58960177a3a756c31f292a4c1e1dedee884547096a5b0604e3bd8
   logger (1.7.0) sha256=196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203
   loofah (2.25.3) sha256=545f14eef0cc2a7de80df560530d593232b7c07e515c5c4e37532d9cb5b0185c
   mail (2.9.1) sha256=06574eca475253d6c18145dd70af80d0eb970182d55053497c5f4d797ea160e8
@@ -454,7 +479,7 @@ CHECKSUMS
   tzinfo (2.0.6) sha256=8daf828cc77bcf7d63b0e3bdb6caa47e2272dcfaf4fbfe46f8c3a9df087a829b
   uri (1.1.2) sha256=89292e98eabbef6248b0a0ed5e7e398e152f83f17560023a6d94a7f492b169fb
   useragent (0.16.11) sha256=700e6413ad4bb954bb63547fa098dddf7b0ebe75b40cc6f93b8d54255b173844
-  webmock (3.40.0) sha256=6d88e99c220e911dc4451f1a3e7077c40c205df3583e162a10d5f1f29f5a9790
+  webmock (3.38.0) sha256=8fa3f656ee73c88fb85f1b136eb5467443cfa1424bfe2b44a538e224c5fbfde7
   websocket-driver (0.9.0) sha256=4dfcc6ac0ea1b6771daf5fb54cbbca131e4d5922ea0a65ba2da980370dadbe9f
   websocket-extensions (0.2.0) sha256=6fb0d0f687aa8adc8eafa5ce68db36dfd6a8ebf232515040ce27c33c1291e589
   zeitwerk (2.8.3) sha256=2c85125a8467ce069e20123d1e709a08955c9d29c118c25b46b7b7fafdbb92e5

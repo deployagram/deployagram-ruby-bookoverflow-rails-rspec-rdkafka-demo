@@ -1,5 +1,7 @@
 
+# Deployagram configuration (kept out of git)
 .env
+.deployagram
 .bundle/
 vendor/
 tmp/
@@ -7,4 +9,3 @@ log/
 .idea/
 /config/master.key
 config/credentials/*.key
-.deployagram

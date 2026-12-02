@@ -7,11 +7,7 @@ class SuggestionPublisher
   TOPIC = "SuppliedSuggestionsTopic".freeze
   SCHEMAS_PATH = Rails.root.join("schemas").to_s.freeze
 
-  # Called with each delivery report once the broker has acknowledged the record. The application does not use it;
-  # a test can set it to observe each record.
   class << self
-    attr_accessor :on_acknowledged
-
     def current
       @current ||= new(brokers: ENV.fetch("KAFKA_BROKERS"), registry_url: ENV.fetch("SCHEMA_REGISTRY_URL"))
     end
@@ -35,9 +31,7 @@ class SuggestionPublisher
       namespace: "com.deployagram.demo.quarkus.avro",
       subject: "#{TOPIC}-value",
     )
-    report = producer.produce(topic: TOPIC, payload: value).wait(max_wait_timeout_ms: 15_000)
-    self.class.on_acknowledged&.call(report)
-    report
+    producer.produce(topic: TOPIC, payload: value).wait(max_wait_timeout_ms: 15_000)
   end
 
   def close
