@@ -9,3 +9,6 @@ log/
 .idea/
 /config/master.key
 config/credentials/*.key
+
+# IntelliJ IDEA project files
+*.iml
